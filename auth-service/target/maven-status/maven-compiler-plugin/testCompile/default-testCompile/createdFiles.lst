@@ -1,0 +1,3 @@
+com\expensetracker\auth\validation\PasswordPolicyValidatorTest.class
+com\expensetracker\auth\integration\AuthControllerIT.class
+com\expensetracker\auth\service\AuthServiceTest.class

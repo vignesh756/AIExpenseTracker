@@ -1,0 +1,74 @@
+project: AI Personal Expense Tracker
+version: "1.0.0-MVP"
+date: "2026-06-28"
+phase: 1
+
+feature: Full MVP — auth + expense CRUD
+
+tasks:
+  DB-001:
+    agent: Database Agent
+    description: Create Flyway migrations V1-V3 for expense-service PostgreSQL
+    files:
+      - expense-service/src/main/resources/db/migration/V1__create_users_table.sql
+      - expense-service/src/main/resources/db/migration/V2__create_expenses_table.sql
+      - expense-service/src/main/resources/db/migration/V3__create_expense_indexes.sql
+    status: pending
+
+  BE-001:
+    agent: Backend Agent
+    service: auth-service
+    description: MongoDB document model, repository, JWT service, auth service, controller, security config
+    package: com.expensetracker.auth
+    depends_on: []
+    status: pending
+
+  BE-002:
+    agent: Backend Agent
+    service: expense-service
+    description: JPA entities, repository, expense service, controller, JWT filter, JWKS provider
+    package: com.expensetracker.expense
+    depends_on: [DB-001, BE-001]
+    status: pending
+
+  BE-003:
+    agent: Backend Agent
+    service: expense-ai-service
+    description: Scaffold only — main class, health endpoint, empty config
+    package: com.expensetracker.ai
+    depends_on: []
+    status: pending
+
+  FE-001:
+    agent: Frontend Agent
+    service: expense-ui
+    description: Auth store, axios interceptors, hooks, Zod schemas, all pages and components
+    depends_on: [BE-001, BE-002]
+    status: pending
+
+  DEVOPS-001:
+    agent: DevOps Agent
+    description: Dockerfiles per service, docker-compose.yml, GitHub Actions CI
+    depends_on: [BE-001, BE-002, BE-003, FE-001]
+    status: pending
+
+  TEST-001:
+    agent: Test Agent
+    service: auth-service
+    description: Unit tests for AuthService, JwtService; integration test for auth endpoints
+    depends_on: [BE-001]
+    status: pending
+
+  TEST-002:
+    agent: Test Agent
+    service: expense-service
+    description: Unit tests for ExpenseService; integration test for expense endpoints
+    depends_on: [BE-002]
+    status: pending
+
+  TEST-003:
+    agent: Test Agent
+    service: expense-ui
+    description: Vitest component and hook tests
+    depends_on: [FE-001]
+    status: pending
