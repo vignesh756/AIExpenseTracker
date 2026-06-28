@@ -7,12 +7,18 @@ import com.expensetracker.auth.dto.response.AuthResponse;
 import com.expensetracker.auth.dto.response.RegisterResponse;
 import com.expensetracker.auth.exception.EmailAlreadyExistsException;
 import com.expensetracker.auth.exception.InvalidCredentialsException;
+import com.expensetracker.auth.exception.InvalidCurrentPasswordException;
+import com.expensetracker.auth.exception.SamePasswordException;
 import com.expensetracker.auth.repository.UserRepository;
 import com.expensetracker.auth.util.CookieUtil;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.mongodb.core.MongoOperations;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -30,6 +36,8 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final TokenService tokenService;
+    private final TokenRevocationService tokenRevoker;
+    private final MongoOperations mongoTemplate;
     private final long refreshTokenExpiryDays;
     private final boolean secureCookie;
 
@@ -37,12 +45,16 @@ public class AuthService {
                        PasswordEncoder passwordEncoder,
                        JwtService jwtService,
                        TokenService tokenService,
+                       TokenRevocationService tokenRevoker,
+                       MongoOperations mongoTemplate,
                        @Value("${jwt.refresh-token-expiry-days:7}") long refreshTokenExpiryDays,
                        @Value("${server.ssl.enabled:false}") boolean secureCookie) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.tokenService = tokenService;
+        this.tokenRevoker = tokenRevoker;
+        this.mongoTemplate = mongoTemplate;
         this.refreshTokenExpiryDays = refreshTokenExpiryDays;
         this.secureCookie = secureCookie;
     }
@@ -119,6 +131,38 @@ public class AuthService {
         response.addHeader(HttpHeaders.SET_COOKIE,
                 CookieUtil.clearRefreshCookie(secureCookie).toString());
         log.info("User logged out: userId={}", userId);
+    }
+
+    public void changePassword(String userId, String currentPassword, String newPassword) {
+        log.debug("Change password requested for userId={}", userId);
+
+        UserDocument user = userRepository.findById(userId)
+                .orElseGet(() -> {
+                    log.warn("Change password failed — user not found: userId={}", userId);
+                    throw new InvalidCredentialsException();
+                });
+
+        if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            log.warn("Change password failed — current password incorrect for userId={}", userId);
+            throw new InvalidCurrentPasswordException();
+        }
+
+        if (passwordEncoder.matches(newPassword, user.getPasswordHash())) {
+            log.warn("Change password rejected — new password same as current for userId={}", userId);
+            throw new SamePasswordException();
+        }
+
+        String newHash = passwordEncoder.encode(newPassword);
+        Instant now = Instant.now();
+
+        Query query = new Query(Criteria.where("_id").is(userId));
+        Update update = new Update()
+                .set("passwordHash", newHash)
+                .set("updatedAt", now);
+        mongoTemplate.updateFirst(query, update, UserDocument.class);
+
+        tokenRevoker.revokeRefreshToken(userId);
+        log.info("Password changed successfully for userId={}", userId);
     }
 
     private String maskEmail(String email) {

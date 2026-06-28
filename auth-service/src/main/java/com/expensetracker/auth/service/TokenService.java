@@ -18,7 +18,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Service
-public class TokenService {
+public class TokenService implements TokenRevocationService {
 
     private static final Logger log = LoggerFactory.getLogger(TokenService.class);
 

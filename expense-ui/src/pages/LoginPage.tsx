@@ -35,8 +35,24 @@ export function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-sm bg-white rounded-2xl shadow-md p-8">
+    <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-900 via-indigo-800 to-purple-900 px-4 overflow-hidden">
+      {/* Decorative money/finance symbols */}
+      <span className="select-none pointer-events-none absolute top-6 left-8 text-6xl text-white opacity-10">₹</span>
+      <span className="select-none pointer-events-none absolute top-12 left-1/3 text-5xl text-white opacity-15">$</span>
+      <span className="select-none pointer-events-none absolute top-4 right-16 text-7xl text-white opacity-10">€</span>
+      <span className="select-none pointer-events-none absolute top-1/4 left-6 text-4xl text-white opacity-20">£</span>
+      <span className="select-none pointer-events-none absolute top-1/3 right-8 text-8xl text-white opacity-10">¥</span>
+      <span className="select-none pointer-events-none absolute top-1/2 left-12 text-5xl text-white opacity-15">₿</span>
+      <span className="select-none pointer-events-none absolute top-2/3 left-1/4 text-6xl text-white opacity-10">$</span>
+      <span className="select-none pointer-events-none absolute top-3/4 right-1/4 text-4xl text-white opacity-20">₹</span>
+      <span className="select-none pointer-events-none absolute bottom-16 left-16 text-7xl text-white opacity-10">€</span>
+      <span className="select-none pointer-events-none absolute bottom-8 right-12 text-5xl text-white opacity-15">₿</span>
+      <span className="select-none pointer-events-none absolute bottom-1/3 right-6 text-6xl text-white opacity-10">£</span>
+      <span className="select-none pointer-events-none absolute top-16 left-2/3 text-4xl text-white opacity-20">¥</span>
+      <span className="select-none pointer-events-none absolute bottom-1/4 left-1/2 text-5xl text-white opacity-10">$</span>
+      <span className="select-none pointer-events-none absolute top-1/2 right-1/3 text-7xl text-white opacity-15">₹</span>
+
+      <div className="relative z-10 w-full max-w-sm bg-white rounded-2xl shadow-md p-8">
         <h1 className="text-2xl font-bold text-gray-900 mb-1">Sign in</h1>
         <p className="text-sm text-gray-500 mb-6">AI Expense Tracker</p>
 
@@ -51,6 +67,7 @@ export function LoginPage() {
             label="Email"
             type="email"
             autoComplete="email"
+            placeholder="you@example.com"
             error={errors.email?.message}
             {...register('email')}
           />
@@ -58,6 +75,7 @@ export function LoginPage() {
             label="Password"
             type="password"
             autoComplete="current-password"
+            placeholder="••••••••"
             error={errors.password?.message}
             {...register('password')}
           />
@@ -80,4 +98,5 @@ export function LoginPage() {
       </div>
     </div>
   )
+
 }

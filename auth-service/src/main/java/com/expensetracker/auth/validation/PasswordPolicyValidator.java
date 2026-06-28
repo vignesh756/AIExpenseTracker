@@ -26,9 +26,11 @@ public class PasswordPolicyValidator implements ConstraintValidator<ValidPasswor
         if (!SPECIAL.matcher(password).find())   violations.add("one special character required");
 
         if (!violations.isEmpty()) {
-            context.disableDefaultConstraintViolation();
-            context.buildConstraintViolationWithTemplate(String.join("; ", violations))
-                   .addConstraintViolation();
+            if (context != null) {
+                context.disableDefaultConstraintViolation();
+                context.buildConstraintViolationWithTemplate(String.join("; ", violations))
+                       .addConstraintViolation();
+            }
             return false;
         }
         return true;

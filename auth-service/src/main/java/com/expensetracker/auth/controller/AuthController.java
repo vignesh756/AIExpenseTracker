@@ -1,5 +1,6 @@
 package com.expensetracker.auth.controller;
 
+import com.expensetracker.auth.dto.request.ChangePasswordRequest;
 import com.expensetracker.auth.dto.request.ForgotPasswordRequest;
 import com.expensetracker.auth.dto.request.LoginRequest;
 import com.expensetracker.auth.dto.request.RegisterRequest;
@@ -88,6 +89,15 @@ public class AuthController {
             @Valid @RequestBody ResetPasswordRequest request) {
         passwordResetService.resetPassword(request.token(), request.newPassword());
         return ResponseEntity.ok(Map.of("message", "Password has been reset successfully. Please log in."));
+    }
+
+    @PostMapping("/change-password")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<Map<String, Object>> changePassword(
+            @Valid @RequestBody ChangePasswordRequest request,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        authService.changePassword(principal.getUserId(), request.currentPassword(), request.newPassword());
+        return ResponseEntity.ok(Map.of("message", "Password changed successfully. Please log in again."));
     }
 
     @GetMapping("/.well-known/jwks.json")

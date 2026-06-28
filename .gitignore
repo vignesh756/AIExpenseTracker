@@ -1,0 +1,39 @@
+# Maven
+target/
+*.class
+*.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# Node
+expense-ui/node_modules/
+expense-ui/dist/
+
+# Env / secrets
+.env
+*.pem
+*.key
+
+# Logs
+*.log
+logs/
+
+# Docker volumes (local dev)
+mongo_data/
+pg_data/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# JaCoCo
+jacoco.exec

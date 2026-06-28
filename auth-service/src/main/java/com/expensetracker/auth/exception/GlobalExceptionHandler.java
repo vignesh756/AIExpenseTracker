@@ -50,6 +50,13 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.UNAUTHORIZED, "INVALID_TOKEN", ex.getMessage(), request.getRequestURI());
     }
 
+    @ExceptionHandler(InvalidCurrentPasswordException.class)
+    public ResponseEntity<ApiError> handleInvalidCurrentPassword(InvalidCurrentPasswordException ex,
+                                                                  HttpServletRequest request) {
+        log.warn("Invalid current password at {}", request.getRequestURI());
+        return error(HttpStatus.UNAUTHORIZED, "INVALID_CURRENT_PASSWORD", ex.getMessage(), request.getRequestURI());
+    }
+
     @ExceptionHandler(SamePasswordException.class)
     public ResponseEntity<ApiError> handleSamePassword(SamePasswordException ex,
                                                         HttpServletRequest request) {
