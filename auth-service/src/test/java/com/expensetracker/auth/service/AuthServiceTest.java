@@ -7,11 +7,12 @@ import com.expensetracker.auth.exception.EmailAlreadyExistsException;
 import com.expensetracker.auth.exception.InvalidCredentialsException;
 import com.expensetracker.auth.repository.UserRepository;
 import jakarta.servlet.http.HttpServletResponse;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.mongodb.core.MongoOperations;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
@@ -27,8 +28,17 @@ class AuthServiceTest {
     @Mock PasswordEncoder passwordEncoder;
     @Mock JwtService jwtService;
     @Mock TokenService tokenService;
+    @Mock MongoOperations mongoOperations;
 
-    @InjectMocks AuthService authService;
+    AuthService authService;
+
+    @BeforeEach
+    void setUp() {
+        authService = new AuthService(
+            userRepository, passwordEncoder, jwtService,
+            tokenService, tokenService, mongoOperations, 7L, false
+        );
+    }
 
     @Test
     void register_duplicateEmail_throwsEmailAlreadyExistsException() {

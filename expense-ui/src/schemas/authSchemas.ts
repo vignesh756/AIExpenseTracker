@@ -39,7 +39,19 @@ export const resetPasswordSchema = z
     path: ['confirmPassword'],
   })
 
-export type RegisterFormData     = z.infer<typeof registerSchema>
-export type LoginFormData        = z.infer<typeof loginSchema>
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Current password is required'),
+    newPassword: passwordSchema,
+    confirmPassword: z.string().min(1, 'Please confirm your new password'),
+  })
+  .refine((d) => d.newPassword === d.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  })
+
+export type RegisterFormData       = z.infer<typeof registerSchema>
+export type LoginFormData          = z.infer<typeof loginSchema>
 export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>
 export type ResetPasswordFormData  = z.infer<typeof resetPasswordSchema>
+export type ChangePasswordFormData = z.infer<typeof changePasswordSchema>

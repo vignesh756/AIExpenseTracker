@@ -5,6 +5,7 @@ import { RegisterPage } from './pages/RegisterPage'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { ResetPasswordPage } from './pages/ResetPasswordPage'
 import { ExpensesPage } from './pages/ExpensesPage'
+import { ChangePasswordPage } from './pages/ChangePasswordPage'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { useSilentRefresh } from './hooks/useSilentRefresh'
 import { useIdleLogout } from './hooks/useIdleLogout'
@@ -30,6 +31,14 @@ function AppInner() {
         element={
           <ProtectedRoute>
             <ExpensesPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/change-password"
+        element={
+          <ProtectedRoute>
+            <ChangePasswordPage />
           </ProtectedRoute>
         }
       />

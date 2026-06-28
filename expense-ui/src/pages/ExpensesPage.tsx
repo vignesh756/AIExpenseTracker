@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { authRequests } from '../api/authApi'
 import { useAuthStore } from '../store/authStore'
 import { useExpenseList, useDeleteExpense, useCreateExpense, useUpdateExpense } from '../hooks/useExpenses'
@@ -90,6 +90,9 @@ export function ExpensesPage() {
                 Cancel
               </Button>
             )}
+            <Link to="/change-password">
+              <Button variant="ghost">Change password</Button>
+            </Link>
             <Button variant="ghost" onClick={handleLogout}>Logout</Button>
           </div>
         </div>

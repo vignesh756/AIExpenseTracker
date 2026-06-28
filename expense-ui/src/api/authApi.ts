@@ -1,4 +1,5 @@
 import { authApi } from './axiosInstance'
+import { useAuthStore } from '../store/authStore'
 
 export interface LoginPayload  { email: string; password: string }
 export interface RegisterPayload { email: string; password: string }
@@ -22,4 +23,13 @@ export const authRequests = {
 
   resetPassword: (token: string, newPassword: string) =>
     authApi.post<{ message: string }>('/api/v1/auth/reset-password', { token, newPassword }),
+
+  changePassword: (currentPassword: string, newPassword: string) => {
+    const token = useAuthStore.getState().accessToken
+    return authApi.post<{ message: string }>(
+      '/api/v1/auth/change-password',
+      { currentPassword, newPassword },
+      { headers: { Authorization: `Bearer ${token}` } },
+    )
+  },
 }
